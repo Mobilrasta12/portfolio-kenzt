@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel - Kenzt.dev{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="card">
+        <div class="card-header">
+            <h2><i class="fas fa-cog"></i> Panel Admin</h2>
+            <span class="badge badge-danger">Admin Only</span>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <i class="fas fa-users"></i>
+                <h3>{{ users|length }}</h3>
+                <p>Total Users</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-user-check"></i>
+                <h3>{{ users|selectattr('is_active')|list|length }}</h3>
+                <p>Users Aktif</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-user-shield"></i>
+                <h3>{{ users|selectattr('role', 'equalto', 'admin')|list|length }}</h3>
+                <p>Admin</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2><i class="fas fa-users"></i> Manajemen Users</h2>
+        </div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Login Terakhir</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user['id'] }}</td>
+                        <td><strong>{{ user['username'] }}</strong></td>
+                        <td>{{ user['email'] }}</td>
+                        <td>
+                            <span class="badge {% if user['role'] == 'admin' %}badge-danger{% else %}badge-info{% endif %}">
+                                {{ user['role']|capitalize }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge {% if user['is_active'] %}badge-success{% else %}badge-warning{% endif %}">
+                                {% if user['is_active'] %}Aktif{% else %}Nonaktif{% endif %}
+                            </span>
+                        </td>
+                        <td>{{ user['last_login'] or 'Belum pernah' }}</td>
+                        <td>
+                            {% if user['id'] != session.get('user_id') %}
+                            <a href="#" class="btn btn-sm btn-danger" onclick="alert('Fitur ini membutuhkan implementasi backend tambahan')">
+                                <i class="fas fa-ban"></i>
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2><i class="fas fa-clipboard-list"></i> Log Login</h2>
+        </div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Waktu</th>
+                        <th>Username</th>
+                        <th>IP Address</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in login_logs %}
+                    <tr>
+                        <td>{{ log['timestamp'] }}</td>
+                        <td>{{ log['username'] or 'Unknown' }}</td>
+                        <td><code>{{ log['ip_address'] }}</code></td>
+                        <td>
+                            <span class="badge {% if log['success'] %}badge-success{% else %}badge-danger{% endif %}">
+                                {% if log['success'] %}Berhasil{% else %}Gagal{% endif %}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2><i class="fas fa-shield-alt"></i> Fitur Keamanan Aktif</h2>
+        </div>
+        <div class="security-info">
+            <div class="security-card">
+                <h4><i class="fas fa-key"></i> Password Hashing</h4>
+                <p>PBKDF2-SHA256 dengan 100,000 iterasi + salt unik per user</p>
+            </div>
+            <div class="security-card">
+                <h4><i class="fas fa-fingerprint"></i> Session Management</h4>
+                <p>Secret key random, session timeout otomatis</p>
+            </div>
+            <div class="security-card">
+                <h4><i class="fas fa-user-secret"></i> Role-Based Access</h4>
+                <p>Hanya admin yang bisa mengakses panel ini</p>
+            </div>
+            <div class="security-card">
+                <h4><i class="fas fa-history"></i> Audit Trail</h4>
+                <p>Semua aktivitas login tercatat dengan IP address</p>
+            </div>
+            <div class="security-card">
+                <h4><i class="fas fa-bolt"></i> Rate Limiting</h4>
+                <p>Blokir IP setelah 5 percobaan gagal (5 menit)</p>
+            </div>
+            <div class="security-card">
+                <h4><i class="fas fa-check-double"></i> Input Validation</h4>
+                <p>Validasi password: minimal 8 karakter, huruf besar & angka</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

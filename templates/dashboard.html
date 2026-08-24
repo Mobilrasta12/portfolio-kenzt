@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Kenzt.dev{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="card">
+        <div class="card-header">
+            <h2><i class="fas fa-tachometer-alt"></i> Dashboard</h2>
+            <span class="badge badge-success">Online</span>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <i class="fas fa-user"></i>
+                <h3>{{ user['username'] }}</h3>
+                <p>Username</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-shield-alt"></i>
+                <h3>{{ user['role']|capitalize }}</h3>
+                <p>Role</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-clock"></i>
+                <h3>{{ user['last_login'] or 'Belum pernah' }}</h3>
+                <p>Login Terakhir</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-calendar"></i>
+                <h3>{{ user['created_at'] }}</h3>
+                <p>Terdaftar Sejak</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2><i class="fas fa-tools"></i> Aksi Cepat</h2>
+        </div>
+        <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+            <a href="/profile" class="btn btn-primary"><i class="fas fa-user-circle"></i> Lihat Profil</a>
+            <a href="/change-password" class="btn btn-secondary"><i class="fas fa-key"></i> Ganti Password</a>
+            {% if session.get('role') == 'admin' %}
+                <a href="/admin" class="btn btn-danger"><i class="fas fa-cog"></i> Panel Admin</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2><i class="fas fa-history"></i> Aktivitas Terbaru</h2>
+        </div>
+        <div class="timeline">
+            {% for log in logs %}
+            <div class="timeline-item">
+                <div class="time">{{ log['timestamp'] }}</div>
+                <p>{{ log['action'] }}</p>
+                <small style="color: #b0b0b0;">IP: {{ log['ip_address'] }}</small>
+            </div>
+            {% endfor %}
+            {% if not logs %}
+            <p style="color: #b0b0b0; padding: 20px;">Belum ada aktivitas</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2><i class="fas fa-shield-alt"></i> Keamanan Akun</h2>
+        </div>
+        <div class="security-info">
+            <div class="security-card">
+                <h4><i class="fas fa-lock"></i> Enkripsi Password</h4>
+                <p>Password dienkripsi dengan PBKDF2-SHA256 dan 100,000 iterasi</p>
+            </div>
+            <div class="security-card">
+                <h4><i class="fas fa-clock"></i> Sesi Otomatis</h4>
+                <p>Sesi berakhir setelah 30 menit tidak aktif (atau 24 jam jika "Ingat saya")</p>
+            </div>
+            <div class="security-card">
+                <h4><i class="fas fa-ban"></i> Brute Force Protection</h4>
+                <p>Akun terkunci setelah 5 percobaan gagal selama 5 menit</p>
+            </div>
+            <div class="security-card">
+                <h4><i class="fas fa-clipboard-list"></i> Audit Log</h4>
+                <p>Semua aktivitas login dan perubahan dicatat</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

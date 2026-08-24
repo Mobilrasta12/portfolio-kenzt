@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Profil - Kenzt.dev{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="card">
+        <div class="card-header">
+            <h2><i class="fas fa-user-circle"></i> Profil Saya</h2>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 200px 1fr; gap: 40px; align-items: start;">
+            <div style="text-align: center;">
+                <div style="width: 150px; height: 150px; background: var(--gradient); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                    <i class="fas fa-user" style="font-size: 4rem;"></i>
+                </div>
+                <h3>{{ user['username'] }}</h3>
+                <span class="badge {% if user['role'] == 'admin' %}badge-danger{% else %}badge-info{% endif %}">
+                    {{ user['role']|capitalize }}
+                </span>
+            </div>
+
+            <div>
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> Username</label>
+                    <input type="text" value="{{ user['username'] }}" disabled>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-envelope"></i> Email</label>
+                    <input type="email" value="{{ user['email'] }}" disabled>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-calendar"></i> Terdaftar Sejak</label>
+                        <input type="text" value="{{ user['created_at'] }}" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-clock"></i> Login Terakhir</label>
+                        <input type="text" value="{{ user['last_login'] or 'Belum pernah' }}" disabled>
+                    </div>
+                </div>
+                <div style="margin-top: 20px;">
+                    <a href="/change-password" class="btn btn-primary"><i class="fas fa-key"></i> Ganti Password</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2><i class="fas fa-clipboard-list"></i> Riwayat Login</h2>
+        </div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Waktu</th>
+                        <th>IP Address</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td>{{ log['timestamp'] }}</td>
+                        <td><code>{{ log['ip_address'] }}</code></td>
+                        <td>
+                            <span class="badge {% if log['success'] %}badge-success{% else %}badge-danger{% endif %}">
+                                {% if log['success'] %}Berhasil{% else %}Gagal{% endif %}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% if not logs %}
+                    <tr>
+                        <td colspan="3" style="text-align: center; color: #b0b0b0;">Belum ada riwayat login</td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
